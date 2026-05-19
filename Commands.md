@@ -22,11 +22,31 @@ javascript → js
 </code></pre><hr><h3><code inline="">cf cache clear &lt;problem_id&gt;</code></h3><p>Remove a specific problem from cache.</p><pre><code class="language-bash">cf cache clear 1829A
 </code></pre><hr><h3><code inline="">cf cache clear</code></h3><p>Remove all cached problems.</p><pre><code class="language-bash">cf cache clear
 </code></pre><hr><h2>Command Behavior Summary</h2>
-Command | Description
--- | --
-cf get | Fetch and display problem
-cf run | Run solution against sample tests
-cf create | Create folders and solution files
-cf cache | Manage cached problems
+<table>
+  <thead>
+    <tr>
+      <th>Command</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>cf get</code></td>
+      <td>Fetch and display problem</td>
+    </tr>
+    <tr>
+      <td><code>cf run</code></td>
+      <td>Run solution against sample tests</td>
+    </tr>
+    <tr>
+      <td><code>cf create</code></td>
+      <td>Create folders and solution files</td>
+    </tr>
+    <tr>
+      <td><code>cf cache</code></td>
+      <td>Manage cached problems</td>
+    </tr>
+  </tbody>
+</table>
 
 <hr><h2>Notes</h2><ul><li><p>Commands operate relative to the current working directory</p></li><li><p>Cache is stored locally in <code inline="">.cf_cache/</code></p></li><li><p>Some commands may require internet access for first use</p></li></ul></body></html>
