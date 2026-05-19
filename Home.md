@@ -133,3 +133,4 @@ Problems are stored locally in a `.cf_cache/` directory.
 * [[Commands]]
 * [[Cache System]]
 * [[Troubleshooting]]
+* [[Architecture]]
