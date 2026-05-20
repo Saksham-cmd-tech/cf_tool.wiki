@@ -25,6 +25,7 @@ Run:
 
 ```bash
 playwright install chromium
+```
 
 ---
 
