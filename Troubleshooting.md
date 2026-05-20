@@ -4,6 +4,30 @@ This page lists common issues and their solutions when using `cfmate`.
 
 ---
 
+## Problem: Cloudflare / "Just a moment..." error
+
+### Symptoms
+
+* `cf get` fails to fetch problem
+* You see messages like:
+  * `Access denied (403)`
+  * `Could not locate problem statement`
+  * Page shows "Just a moment..."
+
+### Cause
+
+* Codeforces is protected by Cloudflare
+* Playwright browser is not installed
+
+### Solution
+
+Run:
+
+```bash
+playwright install chromium
+
+---
+
 ## Problem: Command not found
 
 ### Error
