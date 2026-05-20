@@ -19,10 +19,10 @@ This page describes the internal structure and workflow of `cfmate`.
 
 ## Project Structure
 
-```text id="y1w3lp"
+```text
 cf_tool/
 ├── cli.py          # Command-line interface (Typer)
-├── scraper.py      # HTTP requests (fetch problem pages)
+├── scraper.py      # HTTP + browser-based fetching (Codeforces pages)
 ├── parser.py       # Extract problem data from HTML
 ├── runner.py       # Execute solutions against test cases
 ├── formatter.py    # Format terminal output (Rich)
@@ -47,7 +47,19 @@ cf_tool/
 ### Scraper (`scraper.py`)
 
 * Fetches problem HTML from Codeforces
-* Uses HTTP client (e.g. cloudscraper)
+
+* Uses a hybrid strategy:
+
+  * Fast HTTP requests (`requests`)
+  * Browser fallback (`Playwright`) for Cloudflare-protected pages
+
+* Includes:
+
+  * automatic Chromium installation
+  * stealth browser configuration
+  * user-agent rotation
+  * human-like delays
+
 * Returns raw HTML content
 
 ---
@@ -116,7 +128,7 @@ cf_tool/
 
 Defines structured data:
 
-```text id="a9cfk2"
+```text
 Problem
 └── sample_tests: List[TestCase]
 ```
@@ -137,12 +149,12 @@ Problem
 
 ### Fetching a Problem
 
-```text id="9l7hzo"
+```text
 CLI → scraper → parser → cache → formatter
 ```
 
 1. CLI receives command (`cf get`)
-2. Scraper fetches HTML
+2. Scraper fetches HTML (requests or browser fallback)
 3. Parser extracts structured data
 4. Cache stores problem locally
 5. Formatter displays output
@@ -151,7 +163,7 @@ CLI → scraper → parser → cache → formatter
 
 ### Running a Solution
 
-```text id="zwc9vl"
+```text
 CLI → cache → runner → formatter
 ```
 
@@ -165,7 +177,7 @@ CLI → cache → runner → formatter
 
 ### Creating Files
 
-```text id="m2gh7n"
+```text
 CLI → templates → file system → cache (optional)
 ```
 
@@ -178,7 +190,7 @@ CLI → templates → file system → cache (optional)
 
 ## Data Flow
 
-```text id="v3u6r8"
+```text
 Codeforces → scraper → parser → Problem → cache (.json)
                                              ↓
                                           runner
@@ -194,6 +206,7 @@ Codeforces → scraper → parser → Problem → cache (.json)
 * Cache acts as the central data source after first fetch
 * Commands interact through shared data models
 * Network access is only required for initial problem fetch
+* Browser fallback is used only when HTTP requests are blocked
 
 ---
 
