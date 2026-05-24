@@ -1,28 +1,84 @@
-<html><head></head><body><h1>Cache System</h1><p>This page describes how caching works in <code inline="">cfmate</code>.</p><hr><h2>Overview</h2><p><code inline="">cfmate</code> stores fetched problems locally to avoid repeated network requests.</p><p>Cached problems are reused automatically across commands such as:</p><ul><li><p><code inline="">cf get</code></p></li><li><p><code inline="">cf run</code></p></li><li><p><code inline="">cf create</code></p></li></ul>
+# Cache System
 
-<!-- NEW ADDITION -->
-<p>Additionally, <code inline="">cfmate</code> maintains a global problem dataset used for fast searching in the explorer.</p>
+This page describes how caching works in `cfmate`.
 
-<hr><h2>Cache Location</h2><p>Cache is stored in a <code inline="">.cf_cache/</code> directory.</p><h3>Default behavior</h3><p>When running commands like:</p><pre><code class="language-bash">cf get 1829A
+## Overview
+
+`cfmate` stores fetched problems locally to avoid repeated network requests.
+
+Cached problems are reused automatically across commands such as:
+
+- `cf get`
+- `cf run`
+- `cf create`
+- `cf explore`
+
+Additionally, `cfmate` maintains a global problem dataset and solved progress records for fast searching and progress tracking.
+
+## Cache Location
+
+Cache is stored in a `.cf_cache/` directory.
+
+### Default behavior
+
+When running commands like:
+
+```bash
+cf get 1829A
 cf run 1829A.py
-</code></pre><p>Cache is created in the current working directory:</p><pre><code class="language-text">.cf_cache/
+```
+
+Cache is created in the current working directory:
+
+```text
+.cf_cache/
   ├── 1829A.json
-  ├── 2227D.json
-</code></pre><hr><h3>With <code inline="">cf create</code></h3><p>When using:</p><pre><code class="language-bash">cf create 2227A py
-</code></pre><p>Cache is stored inside the contest folder:</p><pre><code class="language-text">contest2227/
-  ├── 2227A.py
+  ├── 1829D.json
+```
+
+### With `cf create`
+
+When using:
+
+```bash
+cf create 1829A py
+```
+
+Cache is stored inside the contest folder:
+
+```text
+contest1829/
+  ├── 1829A.py
   └── .cf_cache/
-      └── 2227A.json
-</code></pre>
+      └── 1829A.json
+```
 
-<!-- NEW ADDITION -->
-<hr><h3>Global Cache (NEW)</h3>
-<p>A global problem dataset is stored at:</p>
-<pre><code class="language-text">~/.cfmate/problems_cache.json
-</code></pre>
-<p>This cache is used by <code inline="">cf explore</code> for fast fuzzy searching.</p>
+### Global Cache
 
-<hr><h2>Cache Format</h2><p>Each problem is stored as a JSON file:</p><pre><code class="language-json">{
+A global problem dataset is stored at:
+
+```text
+~/.cfmate/problems_cache.json
+```
+
+This cache is used by `cf explore` and contest browsing for fast fuzzy search.
+
+### Solved Progress
+
+Solved problem IDs are stored at:
+
+```text
+~/.cfmate/solved.json
+```
+
+IDs are normalized with `strip().upper()` on both read and write, so solved state is consistent across casing and input formats.
+
+## Cache Format
+
+Each problem is stored as a JSON file:
+
+```json
+{
   "id": "1829A",
   "title": "Problem Title",
   "url": "https://codeforces.com/contest/1829/problem/A",
@@ -38,58 +94,85 @@ cf run 1829A.py
     }
   ]
 }
-</code></pre><hr><h2>Cache Behavior</h2>
-<table>
-  <thead>
-    <tr>
-      <th>Scenario</th>
-      <th>Behavior</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Not cached</td>
-      <td>Fetch from Codeforces and save</td>
-    </tr>
-    <tr>
-      <td>Cached</td>
-      <td>Load from local JSON</td>
-    </tr>
-    <tr>
-      <td>Corrupted cache</td>
-      <td>Ignore and re-fetch</td>
-    </tr>
-    <tr>
-      <td><code>--no-cache</code> used</td>
-      <td>Skip cache and overwrite</td>
-    </tr>
-  </tbody>
-</table>
+```
 
-<hr><h2>Cache Usage in Commands</h2><h3><code inline="">cf get</code></h3><ul><li><p>Uses cache if available</p></li><li><p>Fetches and stores if not</p></li></ul><hr><h3><code inline="">cf run</code></h3><ul><li><p>Loads problem from cache</p></li><li><p>Fetches automatically if missing</p></li></ul><hr><h3><code inline="">cf create</code></h3><ul><li><p>Optionally fetches problem into cache</p></li><li><p>Stores cache inside contest folder</p></li></ul>
+## Cache Behavior
 
-<!-- NEW ADDITION -->
-<hr><h3><code inline="">cf explore</code> (NEW)</h3>
-<ul>
-<li><p>Uses global problem cache (<code inline="">~/.cfmate</code>)</p></li>
-<li><p>Does not fetch individual problems until selected</p></li>
-<li><p>Fetch is triggered only after selecting a problem</p></li>
-</ul>
+| Scenario          | Behavior                       |
+| ----------------- | ------------------------------ |
+| Not cached        | Fetch from Codeforces and save |
+| Cached            | Load from local JSON           |
+| Corrupted cache   | Ignore and re-fetch            |
+| `--no-cache` used | Skip cache and overwrite       |
 
-<hr><h2>Managing Cache</h2><h3>List cached problems</h3><pre><code class="language-bash">cf cache list
-</code></pre><hr><h3>Remove a specific problem</h3><pre><code class="language-bash">cf cache clear 1829A
-</code></pre><hr><h3>Clear all cached problems</h3><pre><code class="language-bash">cf cache clear
-</code></pre>
+## Cache Usage in Commands
 
-<!-- NEW ADDITION -->
-<hr><h3>Refresh global problem list (NEW)</h3>
-<pre><code class="language-bash">cf update -p
-</code></pre>
+### `cf get`
 
-<hr><h2>Notes</h2><ul><li><p>Cache is local to the directory where commands are run</p></li><li><p>Cache improves performance and reduces network usage</p></li><li><p>Internet is required only for the first fetch</p></li><li><p>Cache files are safe to delete at any time</p></li>
+- Uses cache if available
+- Fetches and stores if not
 
-<!-- NEW ADDITION -->
-<li><p>Global cache is shared across all projects</p></li>
-<li><p><code inline="">cf explore</code> relies on the global cache for fast searching</p></li>
+### `cf run`
 
-</ul></body></html>
+- Loads problem from cache
+- Fetches automatically if missing
+
+### `cf create`
+
+- Optionally fetches problem into cache
+- Stores cache inside contest folder
+
+### `cf explore`
+
+- Uses global problem cache (`~/.cfmate`)
+- Loads solved state during `load()` so progress persists across refreshes
+- Shows solved problems with a green `✓`
+- Does not fetch individual problems until selected
+
+### Contest browsing
+
+- `cf get <contest_id>` opens the contest browser
+- Problem list shows solved count like `1/6 solved`
+- Enter fetches the selected problem
+
+## Managing Cache
+
+### List cached problems
+
+```bash
+cf cache list
+```
+
+### Remove a specific problem
+
+```bash
+cf cache clear 1829A
+```
+
+### Clear all cached problems
+
+```bash
+cf cache clear
+```
+
+### Refresh global problem list
+
+```bash
+cf update -p
+```
+
+Refresh the current folder cache:
+
+```bash
+cf cache update
+```
+
+## Notes
+
+- Cache is local to the directory where commands are run
+- Cache improves performance and reduces network usage
+- Internet is required only for the first fetch
+- Cache files are safe to delete at any time
+- Global problem cache is shared across all projects
+- Solved progress is shared in `~/.cfmate/solved.json`
+- `cf explore` and contest browsing use solved tracking consistently

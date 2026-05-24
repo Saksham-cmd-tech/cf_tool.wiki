@@ -1,52 +1,334 @@
-<html><head></head><body><h1>Commands</h1><p>This page documents all available <code inline="">cfmate</code> CLI commands and their usage.</p><hr><h2>Overview</h2><p><code inline="">cfmate</code> provides the following commands:</p><ul><li><p><code inline="">cf get</code> — fetch and display a problem</p></li><li><p><code inline="">cf run</code> — run a solution against sample tests</p></li><li><p><code inline="">cf create</code> — create contest folders and solution files</p></li><li><p><code inline="">cf cache</code> — manage cached problems</p></li></ul><hr><h2><code inline="">cf get</code></h2><p>Fetch and display a Codeforces problem.</p><h3>Usage</h3><pre><code class="language-bash">cf get &lt;problem_id&gt;
-</code></pre><h3>Examples</h3><pre><code class="language-bash">cf get 1829A
-cf get 2227D --no-cache
-</code></pre><h3>Options</h3><ul><li><p><code inline="">--no-cache</code><br>Skip cache and fetch the problem again from Codeforces.</p></li></ul><h3>Behavior</h3><ul><li><p>If the problem is cached → loads instantly</p></li><li><p>If not cached → fetches from Codeforces and stores locally</p></li><li><p>Displays:</p><ul><li><p>problem title</p></li><li><p>statement</p></li><li><p>input/output format</p></li><li><p>sample test cases</p></li></ul></li></ul><hr><h2><code inline="">cf run</code></h2><p>Run a solution file against sample test cases.</p><h3>Usage</h3><pre><code class="language-bash">cf run &lt;file&gt; [options]
-</code></pre><h3>Examples</h3><pre><code class="language-bash">cf run solution.py --problem 1829A
+# Commands
+
+This page documents all available `cfmate` CLI commands and their usage.
+
+## Overview
+
+`cfmate` provides the following commands:
+
+- `cf get` — fetch and display a problem
+- `cf get <contest_id>` — browse a contest interactively
+- `cf run` — run a solution against sample tests
+- `cf create` — create contest folders and solution files
+- `cf explore` — browse all problems with fuzzy search
+- `cf update -p` — refresh the global problem list
+- `cf cache` — manage cached problems
+- `cf doctor` — run environment diagnostics
+
+### Quick command reference
+
+| Command                | Description                            |
+| ---------------------- | -------------------------------------- |
+| `cf get 1829A`         | Fetch and display a problem            |
+| `cf get 1829`          | Browse a contest interactively         |
+| `cf run 1829A.cpp`     | Run solution against sample tests      |
+| `cf run A.py -p 1829A` | Run with explicit problem ID           |
+| `cf create 1829A py`   | Create contest folder + solution file  |
+| `cf explore`           | Browse all problems with fuzzy search  |
+| `cf explore -e dp`     | Open explorer pre-filtered by tag/name |
+| `cf update -p`         | Refresh global problem list            |
+| `cf cache list`        | Show cached problems                   |
+| `cf cache update`      | Refresh local folder cache             |
+| `cf cache clear`       | Clear cached problems                  |
+| `cf doctor --fix`      | Diagnose and auto-fix issues           |
+
+## `cf get`
+
+Fetch and display a Codeforces problem.
+
+### Usage
+
+```bash
+cf get <problem_id>
+```
+
+Browse a contest interactively:
+
+```bash
+cf get <contest_id>
+```
+
+When browsing a contest, select a problem in the TUI and press Enter to fetch it.
+
+### Examples
+
+```bash
+cf get 1829A
+cf get 1829
+cf get 1829D --no-cache
+```
+
+### Options
+
+- `--no-cache`
+  Skip cache and fetch the problem again from Codeforces.
+
+### Behavior
+
+- If the problem is cached → loads instantly
+- If not cached → fetches from Codeforces and stores locally
+- When browsing a contest, shows solved progress and allows interactive selection
+- Displays:
+  - problem title
+  - statement
+  - input/output format
+  - sample test cases
+
+## `cf run`
+
+Run a solution file against sample test cases.
+
+### Usage
+
+```bash
+cf run <file> [options]
+```
+
+### Examples
+
+```bash
+cf run solution.py --problem 1829A
 cf run 1829A.py
-cf run 2227D.cpp
-</code></pre><h3>Options</h3><ul><li><p><code inline="">--problem</code>, <code inline="">-p</code><br>Specify problem ID manually</p></li><li><p><code inline="">--time-limit &lt;ms&gt;</code><br>Override execution time limit (milliseconds)</p></li></ul><h3>Behavior</h3><ul><li><p>Determines problem ID:</p><ul><li><p>from <code inline="">--problem</code>, or</p></li><li><p>inferred from filename (e.g. <code inline="">1829A.py</code>)</p></li></ul></li><li><p>Loads problem from cache (or fetches if missing)</p></li><li><p>Runs all sample test cases</p></li><li><p>Compares output with expected output</p></li><li><p>Displays:</p><ul><li><p>pass/fail status</p></li><li><p>differences (if failed)</p></li></ul></li></ul><h3>Exit Codes</h3><ul><li><p><code inline="">0</code> → all tests passed</p></li><li><p><code inline="">1</code> → one or more tests failed</p></li></ul><hr><h2><code inline="">cf create</code></h2><p>Create contest folders and/or solution files.</p><h3>Usage</h3><pre><code class="language-bash">cf create &lt;target&gt; [lang]
-</code></pre><h3>Modes</h3><h4>1. Create contest folder</h4><pre><code class="language-bash">cf create 2227
-</code></pre><p>Creates:</p><pre><code class="language-text">contest2227/
-</code></pre><hr><h4>2. Create file inside current contest folder</h4><pre><code class="language-bash">cf create A py
-</code></pre><p>Requirements:</p><ul><li><p>Must be inside a <code inline="">contest&lt;id&gt;/</code> directory</p></li></ul><p>Creates:</p><pre><code class="language-text">2227A.py
-</code></pre><hr><h4>3. Create folder + file</h4><pre><code class="language-bash">cf create 2227A py
-</code></pre><p>Creates:</p><pre><code class="language-text">contest2227/
-  2227A.py
-</code></pre><hr><h3>Language Argument</h3><p>Supported values:</p><pre><code class="language-text">py, cpp, c, java, js, ts, rb, go, rs
-</code></pre><p>Aliases are supported:</p><pre><code class="language-text">python → py
+cf run A.py -p 1829A
+cf run 1829D.cpp
+```
+
+### Options
+
+- `--problem`, `-p`
+  Specify problem ID manually
+- `--time-limit <ms>`
+  Override execution time limit (milliseconds)
+
+### Behavior
+
+- Determines problem ID:
+  - from `--problem`, or
+  - inferred from filename (e.g. `1829A.py`)
+- Loads problem from cache (or fetches if missing)
+- Runs all sample test cases
+- Compares output with expected output
+- Displays:
+  - pass/fail status
+  - differences (if failed)
+- Marks the problem solved after all tests pass, using the normalized `problem.id`
+
+### Exit Codes
+
+- `0` → all tests passed
+- `1` → one or more tests failed
+
+## `cf create`
+
+Create contest folders and/or solution files.
+
+### Usage
+
+```bash
+cf create <target> [lang]
+```
+
+### Modes
+
+#### 1. Create contest folder
+
+```bash
+cf create 1829
+```
+
+Creates:
+
+```text
+contest1829/
+```
+
+#### 2. Create file inside current contest folder
+
+```bash
+cf create A py
+```
+
+Requirements:
+
+- Must be inside a `contest<id>/` directory
+
+Creates:
+
+```text
+1829A.py
+```
+
+#### 3. Create folder + file
+
+```bash
+cf create 1829A py
+```
+
+Creates:
+
+```text
+contest1829/
+  1829A.py
+```
+
+### Language Argument
+
+Supported values:
+
+```text
+py, cpp, c, java, js, ts, rb, go, rs
+```
+
+Aliases are supported:
+
+```text
+python → py
 c++    → cpp
 javascript → js
-</code></pre><hr><h3>Behavior</h3><ul><li><p>Creates folder if it does not exist</p></li><li><p>Generates file using language template</p></li><li><p>Saves preferred language after first use</p></li><li><p>Optionally fetches and caches the problem</p></li></ul><hr><h2><code inline="">cf cache</code></h2><p>Manage cached problems.</p><h3>Usage</h3><pre><code class="language-bash">cf cache &lt;command&gt;
-</code></pre><hr><h3><code inline="">cf cache list</code></h3><p>List all cached problem IDs.</p><pre><code class="language-bash">cf cache list
-</code></pre><hr><h3><code inline="">cf cache clear &lt;problem_id&gt;</code></h3><p>Remove a specific problem from cache.</p><pre><code class="language-bash">cf cache clear 1829A
-</code></pre><hr><h3><code inline="">cf cache clear</code></h3><p>Remove all cached problems.</p><pre><code class="language-bash">cf cache clear
-</code></pre><hr><h2>Command Behavior Summary</h2>
-<table>
-  <thead>
-    <tr>
-      <th>Command</th>
-      <th>Description</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><code>cf get</code></td>
-      <td>Fetch and display problem</td>
-    </tr>
-    <tr>
-      <td><code>cf run</code></td>
-      <td>Run solution against sample tests</td>
-    </tr>
-    <tr>
-      <td><code>cf create</code></td>
-      <td>Create folders and solution files</td>
-    </tr>
-    <tr>
-      <td><code>cf cache</code></td>
-      <td>Manage cached problems</td>
-    </tr>
-  </tbody>
-</table>
+```
 
-<hr><h2>Notes</h2><ul><li><p>Commands operate relative to the current working directory</p></li><li><p>Cache is stored locally in <code inline="">.cf_cache/</code></p></li><li><p>Some commands may require internet access for first use</p></li></ul></body></html>
+### Behavior
+
+- Creates folder if it does not exist
+- Generates file using language template
+- Saves preferred language after first use
+- Optionally fetches and caches the problem
+
+## `cf explore`
+
+Browse all Codeforces problems with fuzzy search.
+
+### Usage
+
+```bash
+cf explore
+cf explore -e dp
+```
+
+### Behavior
+
+- Loads the global problem list from `~/.cfmate/problems_cache.json`
+- Supports pre-filtering by tag or name with `-e`
+- Displays solved problems with a green `✓`
+- Keeps solved state across refreshes
+- Allows selecting a problem and pressing Enter to fetch it
+
+### Solved progress
+
+`cf explore` uses solved progress stored in `~/.cfmate/solved.json`.
+IDs are normalized with `strip().upper()` so solved state is consistent across casing and file references.
+
+## `cf update -p`
+
+Refresh the global Codeforces problem list.
+
+### Usage
+
+```bash
+cf update -p
+```
+
+### Notes
+
+- Refreshes `~/.cfmate/problems_cache.json`
+- Used by `cf explore` and contest browsing metadata
+
+## `cf cache`
+
+Manage cached problems.
+
+### Usage
+
+```bash
+cf cache <command>
+```
+
+### `cf cache list`
+
+List all cached problem IDs.
+
+```bash
+cf cache list
+```
+
+### `cf cache update`
+
+Refresh locally cached problems in the current working folder.
+
+```bash
+cf cache update
+```
+
+### `cf cache clear <problem_id>`
+
+Remove a specific problem from cache.
+
+```bash
+cf cache clear 1829A
+```
+
+### `cf cache clear`
+
+Remove all cached problems.
+
+```bash
+cf cache clear
+```
+
+## `cf doctor`
+
+Diagnose environment issues and dependencies.
+
+### Usage
+
+```bash
+cf doctor
+cf doctor --fix
+```
+
+### Behavior
+
+- Runs spinner-based checks one by one
+- Displays `✓`, `⚠`, or `✗` for each check
+- Summarizes fail and warning counts at the end
+- `--fix` attempts automated repairs where possible
+
+### Example
+
+A typical diagnostic run may show:
+
+- `Checking Python... ✓`
+- `Checking Playwright... ⚠`
+- `Checking browser setup... ✗`
+
+## Command Behavior Summary
+
+| Command                       | Description                       |
+| ----------------------------- | --------------------------------- |
+| `cf get <problem_id>`         | Fetch and display problem         |
+| `cf get <contest_id>`         | Browse contest interactively      |
+| `cf run <file>`               | Run solution against sample tests |
+| `cf create <target> [lang]`   | Create folders and solution files |
+| `cf explore`                  | Browse problems with fuzzy search |
+| `cf update -p`                | Refresh the global problem list   |
+| `cf cache list`               | Show cached problems              |
+| `cf cache clear <problem_id>` | Clear one problem from cache      |
+| `cf cache clear`              | Clear all cached problems         |
+| `cf doctor`                   | Run environment diagnostics       |
+
+## Gotchas
+
+- `cf get 1829` opens a contest browser, not a direct problem fetch
+- `cf explore -e dp` pre-filters the explorer by tag or name
+- `cf update -p` refreshes the global metadata cache in `~/.cfmate/problems_cache.json`
+- `cf cache update` refreshes the local folder cache in the current working directory
+- `cf run A.py -p 1829A` records solved status for `1829A`, not `A`
+
+## Notes
+
+- Commands operate relative to the current working directory
+- Cache is stored locally in `.cf_cache/`
+- Global problem metadata lives in `~/.cfmate/problems_cache.json`
+- Solved progress is tracked in `~/.cfmate/solved.json`
+- `cf explore` and contest browsing display solved progress consistently
+- Some commands may require internet access for first use
